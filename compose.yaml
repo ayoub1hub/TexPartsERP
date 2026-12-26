@@ -1,0 +1,32 @@
+services:
+  app:
+    build: .
+    image: texpartserp:local
+    ports:
+      - "${APP_PORT:-8000}:80"
+    environment:
+      APP_NAME: TexPartsERP
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_URL: "${APP_URL:-http://localhost:8000}"
+      APP_KEY: "${APP_KEY:-}"
+      DB_CONNECTION: "${DB_CONNECTION:-sqlite}"
+      DB_HOST: "${DB_HOST:-}"
+      DB_PORT: "${DB_PORT:-}"
+      DB_DATABASE: "${DB_DATABASE:-}"
+      DB_USERNAME: "${DB_USERNAME:-}"
+      DB_PASSWORD: "${DB_PASSWORD:-}"
+      RUN_MIGRATIONS: "${RUN_MIGRATIONS:-true}"
+      LOG_CHANNEL: stderr
+    volumes:
+      - app_storage:/var/www/html/storage
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1/up') === false ? 1 : 0);"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+volumes:
+  app_storage:
